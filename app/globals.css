@@ -1,0 +1,519 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Chicago', 'Courier New', monospace;
+  overflow: hidden;
+  height: 100vh;
+  background: #c0c0c0;
+  position: relative;
+  image-rendering: pixelated;
+}
+
+/* Dither pattern background */
+body::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: 
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 1px,
+      rgba(0,0,0,0.03) 1px,
+      rgba(0,0,0,0.03) 2px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 1px,
+      rgba(0,0,0,0.03) 1px,
+      rgba(0,0,0,0.03) 2px
+    );
+  pointer-events: none;
+}
+
+/* Dither pattern overlay */
+.dither-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 4" width="4" height="4"><rect x="0" y="0" width="1" height="1" fill="black" opacity="0.05"/><rect x="2" y="1" width="1" height="1" fill="black" opacity="0.05"/><rect x="1" y="2" width="1" height="1" fill="black" opacity="0.05"/><rect x="3" y="3" width="1" height="1" fill="black" opacity="0.05"/></svg>');
+  pointer-events: none;
+  z-index: 1;
+}
+
+.desktop {
+  height: calc(100vh - 55px);
+  padding: 20px;
+  position: relative;
+  z-index: 2;
+  margin-top: 25px;
+}
+
+.icon {
+  width: 70px;
+  text-align: center;
+  cursor: pointer;
+  margin: 15px;
+  display: inline-block;
+  transition: none;
+}
+
+.icon:active {
+  filter: invert(1);
+}
+
+.icon-image {
+  width: 50px;
+  height: 50px;
+  background: white;
+  border: 2px solid black;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 5px;
+  position: relative;
+}
+
+.icon-image::before {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 100%;
+  height: 100%;
+  border: 2px solid black;
+  z-index: -1;
+}
+
+/* About icon - Simple face */
+.icon-about .icon-image::after {
+  content: '';
+  width: 30px;
+  height: 30px;
+  background: 
+    radial-gradient(circle at 30% 35%, black 2px, transparent 2px),
+    radial-gradient(circle at 70% 35%, black 2px, transparent 2px),
+    radial-gradient(ellipse at 50% 65%, transparent 40%, black 40%, black 45%, transparent 45%);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+/* Projects icon - Briefcase */
+.icon-projects .icon-image::after {
+  content: '';
+  width: 32px;
+  height: 24px;
+  border: 3px solid black;
+  border-top-width: 8px;
+  background: white;
+  position: relative;
+}
+
+.icon-projects .icon-image::before {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 6px;
+  background: black;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+}
+
+/* Skills icon - Lightning bolt */
+.icon-skills .icon-image::after {
+  content: '';
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 18px solid black;
+  position: relative;
+  top: -2px;
+}
+
+.icon-skills .icon-image::before {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-bottom: 18px solid black;
+  top: 18px;
+  left: 22px;
+  z-index: 10;
+}
+
+/* Contact icon - Envelope */
+.icon-contact .icon-image::after {
+  content: '';
+  width: 34px;
+  height: 24px;
+  border: 3px solid black;
+  background: white;
+  position: relative;
+}
+
+.icon-contact .icon-image::before {
+  content: '';
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-right: 3px solid black;
+  border-bottom: 3px solid black;
+  transform: rotate(45deg);
+  top: 10px;
+  left: 10px;
+  z-index: 10;
+}
+
+.icon-label {
+  color: black;
+  font-size: 11px;
+  font-weight: bold;
+  background: white;
+  padding: 2px 4px;
+  border: 1px solid black;
+  display: inline-block;
+}
+
+.window {
+  position: absolute;
+  background: white;
+  border: 2px solid black;
+  min-width: 400px;
+  min-height: 300px;
+  display: none;
+  flex-direction: column;
+  box-shadow: 4px 4px 0 rgba(0,0,0,0.3);
+  z-index: 10;
+}
+
+.window.active {
+  display: flex;
+}
+
+/* Classic Mac title bar with stripes */
+.window-header {
+  background: white;
+  color: black;
+  padding: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  cursor: move;
+  user-select: none;
+  border-bottom: 2px solid black;
+  height: 20px;
+}
+
+.window-header-left {
+  display: flex;
+  align-items: center;
+  padding: 0 5px;
+}
+
+.window-close {
+  width: 12px;
+  height: 12px;
+  border: 2px solid black;
+  background: white;
+  cursor: pointer;
+  position: relative;
+  margin-right: 5px;
+}
+
+.window-close::before,
+.window-close::after {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 2px;
+  background: black;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.window-title {
+  font-weight: bold;
+  font-size: 11px;
+  flex: 1;
+  text-align: center;
+  background: repeating-linear-gradient(
+    90deg,
+    black,
+    black 1px,
+    white 1px,
+    white 2px
+  );
+  color: white;
+  padding: 3px 10px;
+  line-height: 14px;
+}
+
+.window-resize {
+  width: 15px;
+  height: 100%;
+  border-left: 2px solid black;
+  background: white;
+  position: relative;
+}
+
+.window-resize::after {
+  content: '';
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 0 8px 8px;
+  border-color: transparent transparent black transparent;
+}
+
+.window-content {
+  padding: 15px;
+  flex: 1;
+  overflow-y: auto;
+  line-height: 1.4;
+  background: white;
+  font-size: 12px;
+}
+
+.window-content::-webkit-scrollbar {
+  width: 16px;
+}
+
+.window-content::-webkit-scrollbar-track {
+  background: white;
+  border-left: 2px solid black;
+}
+
+.window-content::-webkit-scrollbar-thumb {
+  background: black;
+  border: 2px solid white;
+}
+
+.taskbar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 30px;
+  background: white;
+  border-top: 2px solid black;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  z-index: 100;
+}
+
+.taskbar-left {
+  display: flex;
+  gap: 5px;
+}
+
+.taskbar-app {
+  width: 40px;
+  height: 22px;
+  background: white;
+  border: 2px solid black;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: none;
+  position: relative;
+}
+
+.taskbar-app:active {
+  background: black;
+}
+
+.taskbar-app:active::after,
+.taskbar-app:active::before {
+  filter: invert(1);
+}
+
+/* Taskbar About icon */
+.taskbar-about::after {
+  content: '';
+  width: 16px;
+  height: 16px;
+  background: 
+    radial-gradient(circle at 30% 35%, black 1.5px, transparent 1.5px),
+    radial-gradient(circle at 70% 35%, black 1.5px, transparent 1.5px),
+    radial-gradient(ellipse at 50% 65%, transparent 40%, black 40%, black 50%, transparent 50%);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+/* Taskbar Projects icon */
+.taskbar-projects::after {
+  content: '';
+  width: 18px;
+  height: 14px;
+  border: 2px solid black;
+  border-top-width: 4px;
+  background: white;
+}
+
+.taskbar-projects::before {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 3px;
+  background: black;
+  top: 7px;
+  z-index: 10;
+}
+
+/* Taskbar Skills icon */
+.taskbar-skills::after {
+  content: '';
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 10px solid black;
+  position: relative;
+  top: -2px;
+}
+
+.taskbar-skills::before {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-bottom: 10px solid black;
+  top: 9px;
+  left: 17px;
+  z-index: 10;
+}
+
+/* Taskbar Contact icon */
+.taskbar-contact::after {
+  content: '';
+  width: 18px;
+  height: 13px;
+  border: 2px solid black;
+  background: white;
+}
+
+.taskbar-contact::before {
+  content: '';
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  border-right: 2px solid black;
+  border-bottom: 2px solid black;
+  transform: rotate(45deg);
+  top: 3px;
+  left: 11px;
+  z-index: 10;
+}
+
+.taskbar-clock {
+  color: black;
+  font-size: 11px;
+  font-weight: bold;
+  border: 2px solid black;
+  padding: 2px 8px;
+  background: white;
+}
+
+.menu-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 25px;
+  background: white;
+  border-bottom: 2px solid black;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  z-index: 200;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.menu-item {
+  padding: 4px 12px;
+  cursor: pointer;
+  margin-right: 5px;
+}
+
+.menu-item:hover {
+  background: black;
+  color: white;
+}
+
+.menu-item.apple {
+  font-size: 14px;
+  padding: 2px 8px;
+}
+
+h2 {
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 10px;
+  text-decoration: underline;
+  color: black;
+}
+
+p {
+  margin-bottom: 10px;
+  color: black;
+}
+
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.skill-tag {
+  background: black;
+  color: white;
+  padding: 5px 8px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: bold;
+  border: 2px solid black;
+}
+
+.project-card {
+  background: white;
+  padding: 10px;
+  border: 2px solid black;
+  margin-bottom: 10px;
+}
+
+.project-card h3 {
+  font-size: 12px;
+  margin-bottom: 5px;
+  font-weight: bold;
+  color: black;
+}
+
+strong {
+  font-weight: bold;
+}
