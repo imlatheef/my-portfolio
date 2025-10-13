@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 
 export default function Window({ id, title, isActive, onClose, children, left, top, width }) {
   const [position, setPosition] = useState({ x: left, y: top })
@@ -17,29 +17,30 @@ export default function Window({ id, title, isActive, onClose, children, left, t
     }
   }
 
-  const handleMouseMove = (e) => {
-    if (!isDragging) return
-    
-    setPosition({
-      x: Math.max(0, e.clientX - dragOffset.current.x),
-      y: Math.max(25, e.clientY - dragOffset.current.y)
-    })
-  }
+  useEffect(() => {
+    const handleMouseMove = (e) => {
+      if (!isDragging) return
+      
+      setPosition({
+        x: Math.max(0, e.clientX - dragOffset.current.x),
+        y: Math.max(25, e.clientY - dragOffset.current.y)
+      })
+    }
 
-  const handleMouseUp = () => {
-    setIsDragging(false)
-  }
+    const handleMouseUp = () => {
+      setIsDragging(false)
+    }
 
-  // Add global event listeners for dragging
-  if (typeof window !== 'undefined') {
     if (isDragging) {
       window.addEventListener('mousemove', handleMouseMove)
       window.addEventListener('mouseup', handleMouseUp)
-    } else {
+    }
+
+    return () => {
       window.removeEventListener('mousemove', handleMouseMove)
       window.removeEventListener('mouseup', handleMouseUp)
     }
-  }
+  }, [isDragging, position.x, position.y])
 
   if (!isActive) return null
 
