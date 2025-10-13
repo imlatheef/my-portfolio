@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 
-export default function Taskbar({ onAppClick }) {
+export default function Taskbar({ onAppClick, activeWindows, minimizedWindows }) {
   const [time, setTime] = useState('')
 
   useEffect(() => {
@@ -30,13 +30,18 @@ export default function Taskbar({ onAppClick }) {
   return (
     <div className="taskbar">
       <div className="taskbar-left">
-        {apps.map(app => (
-          <div
-            key={app.id}
-            className={`taskbar-app ${app.className}`}
-            onClick={() => onAppClick(app.id)}
-          ></div>
-        ))}
+        {apps.map(app => {
+          const isActive = activeWindows.includes(app.id)
+          const isMinimized = minimizedWindows.includes(app.id)
+          
+          return (
+            <div
+              key={app.id}
+              className={`taskbar-app ${app.className} ${isActive ? 'app-active' : ''} ${isMinimized ? 'app-minimized' : ''}`}
+              onClick={() => onAppClick(app.id)}
+            ></div>
+          )
+        })}
       </div>
       <div className="taskbar-clock">{time}</div>
     </div>

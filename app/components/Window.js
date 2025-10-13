@@ -2,13 +2,13 @@
 
 import { useState, useRef, useEffect } from 'react'
 
-export default function Window({ id, title, isActive, onClose, children, left, top, width }) {
+export default function Window({ id, title, isActive, isMinimized, onClose, onMinimize, children, left, top, width }) {
   const [position, setPosition] = useState({ x: left, y: top })
   const [isDragging, setIsDragging] = useState(false)
   const dragOffset = useRef({ x: 0, y: 0 })
 
   const handleMouseDown = (e) => {
-    if (e.target.classList.contains('window-close')) return
+    if (e.target.classList.contains('window-close') || e.target.classList.contains('window-minimize')) return
     
     setIsDragging(true)
     dragOffset.current = {
@@ -46,7 +46,7 @@ export default function Window({ id, title, isActive, onClose, children, left, t
 
   return (
     <div 
-      className="window active"
+      className={`window active ${isMinimized ? 'minimizing' : ''}`}
       style={{
         left: `${position.x}px`,
         top: `${position.y}px`,
@@ -63,6 +63,13 @@ export default function Window({ id, title, isActive, onClose, children, left, t
             onClick={(e) => {
               e.stopPropagation()
               onClose()
+            }}
+          ></div>
+          <div 
+            className="window-minimize"
+            onClick={(e) => {
+              e.stopPropagation()
+              onMinimize()
             }}
           ></div>
         </div>

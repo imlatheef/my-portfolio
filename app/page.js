@@ -8,15 +8,28 @@ import Taskbar from './components/Taskbar'
 
 export default function Home() {
   const [activeWindows, setActiveWindows] = useState([])
+  const [minimizedWindows, setMinimizedWindows] = useState([])
 
   const openWindow = (windowId) => {
-    if (!activeWindows.includes(windowId)) {
+    // If minimized, restore it
+    if (minimizedWindows.includes(windowId)) {
+      setMinimizedWindows(minimizedWindows.filter(id => id !== windowId))
+      if (!activeWindows.includes(windowId)) {
+        setActiveWindows([...activeWindows, windowId])
+      }
+    } else if (!activeWindows.includes(windowId)) {
+      // If not open, open it
       setActiveWindows([...activeWindows, windowId])
     }
   }
 
   const closeWindow = (windowId) => {
     setActiveWindows(activeWindows.filter(id => id !== windowId))
+    setMinimizedWindows(minimizedWindows.filter(id => id !== windowId))
+  }
+
+  const minimizeWindow = (windowId) => {
+    setMinimizedWindows([...minimizedWindows, windowId])
   }
 
   const windowsData = {
@@ -107,7 +120,9 @@ export default function Home() {
           id={windowId}
           title={windowsData[windowId].title}
           isActive={activeWindows.includes(windowId)}
+          isMinimized={minimizedWindows.includes(windowId)}
           onClose={() => closeWindow(windowId)}
+          onMinimize={() => minimizeWindow(windowId)}
           left={windowsData[windowId].left}
           top={windowsData[windowId].top}
           width={windowsData[windowId].width}
@@ -116,7 +131,11 @@ export default function Home() {
         </Window>
       ))}
 
-      <Taskbar onAppClick={openWindow} />
+      <Taskbar 
+        onAppClick={openWindow}
+        activeWindows={activeWindows}
+        minimizedWindows={minimizedWindows}
+      />
     </>
   )
 }

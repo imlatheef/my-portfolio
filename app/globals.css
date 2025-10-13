@@ -205,6 +205,21 @@ body::before {
   display: flex;
 }
 
+.window.minimizing {
+  animation: minimizeToTaskbar 0.3s ease-in-out forwards;
+}
+
+@keyframes minimizeToTaskbar {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.1) translateY(calc(100vh - 100px));
+  }
+}
+
 /* Classic Mac title bar with stripes */
 .window-header {
   background: white;
@@ -245,6 +260,27 @@ body::before {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
+}
+
+.window-minimize {
+  width: 12px;
+  height: 12px;
+  border: 2px solid black;
+  background: white;
+  cursor: pointer;
+  position: relative;
+  margin-right: 5px;
+}
+
+.window-minimize::before {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 2px;
+  background: black;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 .window-title {
@@ -347,6 +383,27 @@ body::before {
 .taskbar-app:active::after,
 .taskbar-app:active::before {
   filter: invert(1);
+}
+
+.taskbar-app.app-active {
+  background: #e0e0e0;
+  box-shadow: inset 1px 1px 2px rgba(0,0,0,0.2);
+}
+
+.taskbar-app.app-minimized {
+  background: #d0d0d0;
+  position: relative;
+}
+
+.taskbar-app.app-minimized::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 20px;
+  height: 2px;
+  background: black;
 }
 
 /* Taskbar About icon */
