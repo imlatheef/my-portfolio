@@ -28,8 +28,8 @@ export default function Home() {
       content: (
         <>
           <h2>Welcome!</h2>
-          <p>Hi, I'm a passionate developer who loves creating beautiful and functional web experiences. This retro OS-style portfolio showcases my work with a classic Macintosh aesthetic.</p>
-          <p>I specialize in front-end development with a focus on user experience and timeless design principles. When I'm not coding, you can find me exploring new technologies and building cool projects.</p>
+          <p>Hi, I&apos;m a passionate developer who loves creating beautiful and functional web experiences. This retro OS-style portfolio showcases my work with a classic Macintosh aesthetic.</p>
+          <p>I specialize in front-end development with a focus on user experience and timeless design principles. When I&apos;m not coding, you can find me exploring new technologies and building cool projects.</p>
           <p>Feel free to explore my desktop and learn more about my work!</p>
         </>
       )
@@ -85,8 +85,8 @@ export default function Home() {
       width: 420,
       content: (
         <>
-          <h2>Let's Connect!</h2>
-          <p>I'm always interested in hearing about new projects and opportunities.</p>
+          <h2>Let&apos;s Connect!</h2>
+          <p>I&apos;m always interested in hearing about new projects and opportunities.</p>
           <p><strong>Email:</strong> your.email@example.com</p>
           <p><strong>GitHub:</strong> github.com/yourusername</p>
           <p><strong>LinkedIn:</strong> linkedin.com/in/yourprofile</p>
